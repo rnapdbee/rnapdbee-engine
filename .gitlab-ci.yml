@@ -1,5 +1,21 @@
 image: maven:3.9-eclipse-temurin-17
 
+# Shared GitLab runners sit behind the same Maven Central rate limits as
+# GitHub-hosted ones. Resolve through the mirror (see maven-settings.xml) and
+# keep the local repository in the project cache instead of re-downloading it.
+default:
+  before_script:
+    - mkdir -p ~/.m2
+    - cp maven-settings.xml ~/.m2/settings.xml
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .m2/repository/
+
 stages:
   - build
   - test
