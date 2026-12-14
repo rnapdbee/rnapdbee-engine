@@ -2,6 +2,9 @@ FROM maven:3.9.11-eclipse-temurin-17-alpine AS builder
 
 WORKDIR /app
 
+# Keep resolution off Maven Central's rate-limited path (see maven-settings.xml).
+COPY maven-settings.xml /root/.m2/settings.xml
+
 COPY pom.xml /app/pom.xml
 
 RUN mvn dependency:resolve -DskipTests -B
